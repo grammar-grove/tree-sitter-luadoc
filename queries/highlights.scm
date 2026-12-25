@@ -122,6 +122,12 @@
 
 (literal_type) @string
 
+(module_annotation
+  [
+    (identifier)
+    (member_type)
+  ] @namespace)
+
 (number) @number
 
 ; Punctuation
@@ -179,3 +185,6 @@
 
 (intersection_type
   "&" @operator)
+
+(alias_annotation
+  "=" @operator)
