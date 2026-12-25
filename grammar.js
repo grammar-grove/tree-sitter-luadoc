@@ -73,7 +73,11 @@ export default grammar({
         optional(choice($.class_at_comment, $.comment)),
       ),
 
-    type_annotation: ($) => seq("@type", commaSep1(prec.right($.type)), optional(choice($.at_comment, $.comment))),
+    type_annotation: ($) =>
+      seq(
+        "@type",
+        choice(seq(commaSep1(prec.right($.type)), optional(choice($.at_comment, $.comment))), $._open_table),
+      ),
 
     param_annotation: ($) =>
       seq(
@@ -81,7 +85,7 @@ export default grammar({
         optional($.modifier),
         choice($.identifier, "..."),
         optional("?"),
-        optional($._type_with_continuations),
+        optional(choice($._type_with_continuations, $._open_table)),
       ),
 
     alias_annotation: ($) =>
@@ -103,7 +107,7 @@ export default grammar({
           ),
         ),
         // The alternatives may follow on their own `|` lines, each parsed as a separate document.
-        optional($._type_with_continuations),
+        optional(choice($._type_with_continuations, $._open_table, alias($._open_intersection, $.intersection_type))),
       ),
 
     _type_with_continuations: ($) =>
@@ -115,7 +119,8 @@ export default grammar({
 
     _name: ($) => prec(2, choice($.identifier, $.member_type)),
 
-    continuation: ($) => prec.right(seq("|", $.type, optional(choice($.at_comment, $.comment)))),
+    continuation: ($) =>
+      prec.right(seq("|", choice(seq($.type, optional(choice($.at_comment, $.comment))), $._open_table))),
 
     return_annotation: ($) =>
       seq(
@@ -133,6 +138,7 @@ export default grammar({
             ),
           ),
           repeat1($.continuation),
+          $._open_table,
         ),
       ),
 
@@ -149,8 +155,7 @@ export default grammar({
           $.indexed_field,
         ),
         optional("?"),
-        $.type,
-        optional(choice($.at_comment, $.comment)),
+        choice(seq($.type, optional(choice($.at_comment, $.comment))), $._open_table),
       ),
 
     _dotted_name: (_) => /[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)+/,
@@ -311,24 +316,23 @@ export default grammar({
     table_type: ($) => seq("table", "<", field("key", $.type), optional(seq(",", field("value", $.type))), ">"),
 
     table_literal_type: ($) =>
-      prec.right(
-        choice(
+      seq(
+        "{",
+        commaSep(
           seq(
-            "{",
-            commaSep(
-              seq(
-                field("field", choice(seq($.identifier), seq("[", choice($.type, $.number), "]"))),
-                optional("?"),
-                ":",
-                $.type,
-              ),
-            ),
-            "}",
+            field("field", choice(seq($.identifier), seq("[", choice($.type, $.number), "]"))),
+            optional("?"),
+            ":",
+            $.type,
           ),
-          // A table whose fields are on the following comment lines.
-          "{",
         ),
+        "}",
       ),
+
+    // A table whose fields are on the following comment lines. Only where nothing may follow on the line: a comment
+    // valid after `{` would make the lexer take the space after `{` into the first field name.
+    _open_table: ($) => alias("{", $.table_literal_type),
+    _open_intersection: ($) => seq($.type, "&", $._open_table),
 
     union_type: ($) => prec.right(seq($.type, "|", $.type)),
 
