@@ -6,17 +6,15 @@
       "camelcase": "Luadoc",
       "title": "Luadoc",
       "scope": "source.luadoc",
-      "file-types": [
-        "luadoc"
-      ],
+      "file-types": ["luadoc"],
       "injection-regex": "^luadoc$",
       "class-name": "TreeSitterLuadoc"
     }
   ],
   "metadata": {
-    "version": "1.1.0",
+    "version": "0.1.0",
     "license": "MIT",
-    "description": "Luadoc grammar for tree-sitter",
+    "description": "LuaDoc (LuaCATS annotation) grammar for tree-sitter",
     "authors": [
       {
         "name": "Amaan Qureshi",
@@ -25,18 +23,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-luadoc.git",
-      "funding": ""
+      "repository": "https://github.com/grammar-grove/tree-sitter-luadoc"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": false,
-    "java": false,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true,
-    "zig": false
   }
 }
