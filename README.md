@@ -19,10 +19,11 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 ## Known limitations
 
 - A document holds one annotation: inject it per comment line, or per block of an annotation and its `|` lines.
-- Some LuaLS type syntax is not covered: `(readonly)`-style modifiers, `{` types split over several lines, generic
-  parameters with constraints or defaults on aliases, `T...` and `...` types outside `@return`, and a parenthesized type
-  continued over several lines.
-- Tags outside LuaCATS, such as `@brief` and `@note`, are not parsed.
+- So a table or parenthesized type split over several lines is not one tree. A `{` that ends a line parses as a table
+  type without fields; the following lines are separate documents. Other splits leave `ERROR` nodes.
+- Some experimental LuaLS type syntax leaves `ERROR` nodes: `keyof`, mapped types (`[K in keyof T]`), type
+  subtraction (`V - nil`, which would take the dash that starts a description), indexing a type outside generic
+  arguments, named results in a parenthesized list, C pointer names such as `file*` and `$` types.
 
 ## Develop
 

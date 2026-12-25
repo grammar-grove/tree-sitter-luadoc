@@ -286,12 +286,16 @@ Test Class Types
 
 (documentation
   (class_annotation
-    (member_type
+    (generic_type
       (member_type
-        (identifier)
+        (member_type
+          (identifier)
+          (identifier))
         (identifier))
       (identifier))
-    (comment)))
+    (table_literal_type
+      (identifier)
+      (identifier))))
 
 =========================
 Test a Link Reference
@@ -716,3 +720,298 @@ Test a Bracket Tuple Type
       (tuple_type
         (identifier)
         (builtin_type)))))
+
+=======================
+Modifier on a parameter
+=======================
+
+@param (readonly) t table<string, integer>
+
+---
+
+(documentation
+  (param_annotation
+    (modifier)
+    (identifier)
+    (table_type
+      (builtin_type)
+      (identifier))))
+
+===============================
+Modifier on a class and a field
+===============================
+
+@class (private) a.B
+
+---
+
+(documentation
+  (class_annotation
+    (modifier)
+    (member_type
+      (identifier)
+      (identifier))))
+
+====================
+Field with modifiers
+====================
+
+@field(protected, package) __name string
+
+---
+
+(documentation
+  (field_annotation
+    (modifier)
+    (identifier)
+    (builtin_type)))
+
+============================
+Field named like a qualifier
+============================
+
+@field package string
+
+---
+
+(documentation
+  (field_annotation
+    (identifier)
+    (builtin_type)))
+
+==============================================
+Field named like a qualifier after a qualifier
+==============================================
+
+@field private package integer
+
+---
+
+(documentation
+  (field_annotation
+    (qualifier)
+    (identifier)
+    (identifier)))
+
+=================
+Dotted field name
+=================
+
+@field bo.commentstring? string
+
+---
+
+(documentation
+  (field_annotation
+    (identifier)
+    (builtin_type)))
+
+======================
+Generic type arguments
+======================
+
+@return vim.Task<R, MT['__index']> the task
+
+---
+
+(documentation
+  (return_annotation
+    (generic_type
+      (member_type
+        (identifier)
+        (identifier))
+      (identifier)
+      (indexed_type
+        (identifier)
+        (literal_type)))
+    (comment)))
+
+==============
+Variadic types
+==============
+
+@overload fun<V1, V...>(f: fun(...: V...): V..., ...T): (true, ...R)
+
+---
+
+(documentation
+  (overload_annotation
+    (function_type
+      (identifier)
+      (identifier)
+      (parameter
+        (identifier)
+        (function_type
+          (parameter
+            (variadic_type
+              (identifier)))
+          (variadic_type
+            (identifier))
+          (identifier)))
+      (tuple_type
+        (identifier)
+        (identifier)))))
+
+===================
+Async function type
+===================
+
+@param f async[f] fun<...P>(f: async fun(...P), table: T)
+
+---
+
+(documentation
+  (param_annotation
+    (identifier)
+    (function_type
+      (identifier)
+      (identifier)
+      (parameter
+        (identifier)
+        (function_type
+          (identifier)))
+      (parameter
+        (identifier)
+        (identifier)))))
+
+==================================
+Mixed typed and untyped parameters
+==================================
+
+@type fun(a, b: string, (readonly) c: any)
+
+---
+
+(documentation
+  (type_annotation
+    (function_type
+      (identifier)
+      (parameter
+        (identifier)
+        (builtin_type))
+      (parameter
+        (modifier)
+        (identifier)
+        (builtin_type)))))
+
+=================
+Intersection type
+=================
+
+@type A & B
+
+---
+
+(documentation
+  (type_annotation
+    (intersection_type
+      (identifier)
+      (identifier))))
+
+======================================
+Table type continued on the next lines
+======================================
+
+@alias a.B {
+
+---
+
+(documentation
+  (alias_annotation
+    (member_type
+      (identifier)
+      (identifier))
+    (table_literal_type)))
+
+=======================
+Table type after a type
+=======================
+
+@param x? {
+
+---
+
+(documentation
+  (param_annotation
+    (identifier)
+    (table_literal_type)))
+
+===================
+Tag outside LuaCATS
+===================
+
+@brief A tree of parsers.
+
+---
+
+(documentation
+  (tag_annotation
+    (tag)
+    (comment)))
+
+================
+Tag without text
+================
+
+@nodoc
+
+---
+
+(documentation
+  (tag_annotation
+    (tag)))
+
+======================================
+Return alternatives on their own lines
+======================================
+
+@return
+| "a" # first
+| "b"
+
+---
+
+(documentation
+  (return_annotation
+    (continuation
+      (literal_type)
+      (comment))
+    (continuation
+      (literal_type))))
+
+=================================
+Description that starts with dots
+=================================
+
+@return any ... error or result
+
+---
+
+(documentation
+  (return_annotation
+    (builtin_type)
+    (comment)))
+
+====================
+Unquoted module name
+====================
+
+@module Prometheus
+
+---
+
+(documentation
+  (module_annotation
+    (identifier)))
+
+==============
+Help reference
+==============
+
+@see `:help state()`
+
+---
+
+(documentation
+  (see_reference
+    (comment)))

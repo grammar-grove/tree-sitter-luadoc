@@ -169,3 +169,13 @@
   ("extends"?
     (identifier)? @type)
   (_) @comment @spell)
+
+(tag) @keyword
+
+(modifier) @keyword.modifier
+
+(function_type
+  "async" @keyword.coroutine)
+
+(intersection_type
+  "&" @operator)

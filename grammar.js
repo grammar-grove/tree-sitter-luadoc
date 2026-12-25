@@ -16,6 +16,11 @@ export default grammar({
 
   supertypes: ($) => [$.type],
 
+  conflicts: ($) => [
+    [$.qualifier, $._keyword_field_name],
+    [$._keyword_parameter_name, $.builtin_type],
+  ],
+
   rules: {
     documentation: ($) =>
       choice(
@@ -47,12 +52,22 @@ export default grammar({
         $.link_reference,
         $.since_annotation,
         $.as_annotation,
+        $.tag_annotation,
       ),
+
+    // Tags outside LuaCATS, such as `@brief` and `@note`.
+    tag_annotation: ($) => seq(alias(/@[a-zA-Z_][a-zA-Z0-9_]*/, $.tag), optional($.comment)),
+
+    // `(readonly)`, `(partial)`, `(protected, package)` and so on.
+    modifier: (_) => {
+      const word = choice("mutable", "partial", "private", "protected", "public", "package", "readonly", "transparent");
+      return token(prec(1, seq("(", /[ \t]*/, word, repeat(seq(/[ \t]*,[ \t]*/, word)), /[ \t]*/, ")")));
+    },
 
     class_annotation: ($) =>
       seq(
         "@class",
-        optional("(exact)"),
+        optional(choice("(exact)", $.modifier)),
         $.type,
         optional(seq(":", commaSep1($.type))),
         optional(choice($.class_at_comment, $.comment)),
@@ -61,13 +76,32 @@ export default grammar({
     type_annotation: ($) => seq("@type", commaSep1(prec.right($.type)), optional(choice($.at_comment, $.comment))),
 
     param_annotation: ($) =>
-      seq("@param", choice($.identifier, "..."), optional("?"), optional($._type_with_continuations)),
+      seq(
+        "@param",
+        optional($.modifier),
+        choice($.identifier, "..."),
+        optional("?"),
+        optional($._type_with_continuations),
+      ),
 
     alias_annotation: ($) =>
       seq(
         "@alias",
+        optional($.modifier),
         $._name,
-        optional(seq("<", commaSep1($.identifier), ">")),
+        optional(
+          seq(
+            choice("<", token.immediate("<")),
+            commaSep1(
+              seq(
+                $.identifier,
+                optional(seq(":", field("parent_type", $.type))),
+                optional(seq("=", field("default", $.type))),
+              ),
+            ),
+            ">",
+          ),
+        ),
         // The alternatives may follow on their own `|` lines, each parsed as a separate document.
         optional($._type_with_continuations),
       ),
@@ -79,22 +113,50 @@ export default grammar({
         repeat1($.continuation),
       ),
 
-    _name: ($) => prec(1, choice($.identifier, $.member_type)),
+    _name: ($) => prec(2, choice($.identifier, $.member_type)),
 
     continuation: ($) => prec.right(seq("|", $.type, optional(choice($.at_comment, $.comment)))),
 
     return_annotation: ($) =>
-      seq("@return", choice($.type, seq("...", optional($.type))), optional(choice($.at_comment, $.comment))),
+      seq(
+        "@return",
+        choice(
+          seq(
+            choice($.type, seq("...", optional($.type))),
+            optional(
+              choice(
+                $.at_comment,
+                $.comment,
+                // After a space, `...` starts the description.
+                alias(/\.\.\.[^\r\n]*/, $.comment),
+              ),
+            ),
+          ),
+          repeat1($.continuation),
+        ),
+      ),
 
     field_annotation: ($) =>
       seq(
         "@field",
+        optional($.modifier),
         optional($.qualifier),
-        choice($.identifier, $.positional_field, $.indexed_field),
+        choice(
+          $.identifier,
+          alias($._dotted_name, $.identifier),
+          alias($._keyword_field_name, $.identifier),
+          $.positional_field,
+          $.indexed_field,
+        ),
         optional("?"),
         $.type,
         optional(choice($.at_comment, $.comment)),
       ),
+
+    _dotted_name: (_) => /[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)+/,
+
+    // A field may be named like a qualifier, as in `@field package string`.
+    _keyword_field_name: (_) => prec.dynamic(-1, choice("public", "protected", "private", "package")),
 
     qualifier_annotation: (_) => choice("@public", "@protected", "@private"),
 
@@ -117,7 +179,7 @@ export default grammar({
 
     meta_annotation: ($) => seq("@meta", optional($.comment)),
 
-    module_annotation: ($) => seq("@module", $.string, optional($.comment)),
+    module_annotation: ($) => seq("@module", choice($.string, $.identifier, $.member_type), optional($.comment)),
 
     source_annotation: ($) =>
       seq(
@@ -156,12 +218,22 @@ export default grammar({
 
     overload_annotation: ($) => seq("@overload", $.function_type, optional($.comment)),
 
-    enum_annotation: ($) => seq("@enum", optional("(key)"), $.identifier, optional($.comment)),
+    enum_annotation: ($) =>
+      seq("@enum", optional(choice("(key)", $.modifier)), choice($.identifier, $.member_type), optional($.comment)),
 
     language_injection: ($) => seq("@language", $.identifier, optional($.comment)),
 
     // The target may also be free text, such as a Vim help tag.
-    see_reference: ($) => seq("@see", choice(seq($.type, optional($.comment)), $.comment)),
+    see_reference: ($) =>
+      seq(
+        "@see",
+        choice(
+          seq($.type, optional($.comment)),
+          $.comment,
+          // Vim help references, such as `:help x` and [vim.x()].
+          alias(/`:[^\r\n]*|\[[a-zA-Z0-9_.:]+\(\)\][^\r\n]*/, $.comment),
+        ),
+      ),
 
     link_reference: ($) =>
       seq(alias(token(prec(-1, /[^\r\n{]+/)), $.comment), "{", "@link", $.type, "}", optional($.comment)),
@@ -169,6 +241,7 @@ export default grammar({
     since_annotation: ($) =>
       seq(
         "@since",
+        optional("version"),
         field("major", $.number),
         optional(seq(".", field("minor", $.number), optional(seq(".", field("patch", $.number))))),
         optional($.comment),
@@ -213,52 +286,99 @@ export default grammar({
           $.literal_type,
           $.numeric_literal_type,
           $.custom_type,
+          $.generic_type,
+          $.variadic_type,
+          $.intersection_type,
         ),
       ),
+
+    // The `<` touches the name: after a space it starts a comment.
+    generic_type: ($) =>
+      prec(
+        1,
+        seq(choice($.identifier, $.member_type), token.immediate("<"), commaSep1(choice($.type, $.indexed_type)), ">"),
+      ),
+
+    // `T['key']`, only among generic arguments: elsewhere a `[` after a type starts a description.
+    indexed_type: ($) => seq($.type, "[", $.type, "]"),
+
+    variadic_type: ($) => seq($.type, token.immediate("...")),
+
+    intersection_type: ($) => prec.right(seq($.type, "&", $.type)),
 
     array_type: ($) => choice(seq($.type, "[", token.immediate("]"))),
 
     table_type: ($) => seq("table", "<", field("key", $.type), optional(seq(",", field("value", $.type))), ">"),
 
     table_literal_type: ($) =>
-      seq(
-        "{",
-        commaSep(
+      prec.right(
+        choice(
           seq(
-            field("field", choice(seq($.identifier), seq("[", choice($.type, $.number), "]"))),
-            optional("?"),
-            ":",
-            $.type,
+            "{",
+            commaSep(
+              seq(
+                field("field", choice(seq($.identifier), seq("[", choice($.type, $.number), "]"))),
+                optional("?"),
+                ":",
+                $.type,
+              ),
+            ),
+            "}",
           ),
+          // A table whose fields are on the following comment lines.
+          "{",
         ),
-        "}",
       ),
 
     union_type: ($) => prec.right(seq($.type, "|", $.type)),
 
-    parenthesized_type: ($) => seq("(", $.type, ")"),
+    parenthesized_type: ($) => seq("(", choice($.type, $._spread), ")"),
+    // `...T`, the rest of a list.
+    _spread: ($) => prec.right(seq("...", optional($.type))),
 
-    tuple_type: ($) => choice(seq("(", commaSep2($.type), ")"), seq("[", commaSep1($.type), "]")),
+    tuple_type: ($) =>
+      choice(seq("(", commaSep2(choice($.type, $._spread)), ")"), seq("[", commaSep(choice($.type, $._spread)), "]")),
 
     function_type: ($) =>
       prec.right(
         seq(
+          // `async[f]` is async when the function passed as `f` is.
+          optional(seq("async", optional(seq(token.immediate("["), $.identifier, "]")))),
           choice("fun", "function"),
-          optional(seq("<", commaSep1(seq($.identifier, optional(seq(":", field("parent_type", $.type))))), ">")),
+          optional(seq("<", commaSep1($._type_parameter), ">")),
           "(",
-          choice(
-            commaSep($.parameter),
-            seq(commaSep1($.parameter), ",", "..."),
-            "...",
-            commaSep($.type),
-            seq("self", optional("?")),
-          ),
+          commaSep($._function_argument),
           ")",
-          optional(seq(optional(seq(":", field("name", $.identifier))), ":", commaSep1(prec.right($.type)))),
+          optional(
+            seq(optional(seq(":", field("name", $.identifier))), ":", commaSep1(prec.right($._function_result))),
+          ),
         ),
       ),
 
-    parameter: ($) => seq(choice(seq(choice($.identifier, "self"), optional("?")), "..."), ":", $.type),
+    _type_parameter: ($) =>
+      seq(
+        optional("..."),
+        $.identifier,
+        optional(token.immediate("...")),
+        optional(seq(":", field("parent_type", $.type))),
+      ),
+
+    _function_argument: ($) =>
+      choice($.parameter, $.type, seq("...", optional($.type)), seq($.modifier, "..."), seq("self", optional("?"))),
+
+    _function_result: ($) => prec.right(choice($.type, seq("...", optional($.type)))),
+
+    parameter: ($) =>
+      seq(
+        optional($.modifier),
+        choice(seq(choice($.identifier, alias($._keyword_parameter_name, $.identifier), "self"), optional("?")), "..."),
+        ":",
+        $.type,
+      ),
+
+    // A parameter of a function type may be named like a builtin type, as in `fun(table: T)`.
+    _keyword_parameter_name: (_) =>
+      choice("any", "async", "boolean", "function", "nil", "number", "string", "table", "userdata"),
 
     member_type: ($) => seq($.type, choice(token.immediate("#"), "."), $.identifier),
 

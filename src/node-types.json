@@ -20,7 +20,15 @@
         "named": true
       },
       {
+        "type": "generic_type",
+        "named": true
+      },
+      {
         "type": "identifier",
+        "named": true
+      },
+      {
+        "type": "intersection_type",
         "named": true
       },
       {
@@ -58,13 +66,38 @@
       {
         "type": "union_type",
         "named": true
+      },
+      {
+        "type": "variadic_type",
+        "named": true
       }
     ]
   },
   {
     "type": "alias_annotation",
     "named": true,
-    "fields": {},
+    "fields": {
+      "default": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      },
+      "parent_type": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -79,6 +112,10 @@
         },
         {
           "type": "continuation",
+          "named": true
+        },
+        {
+          "type": "modifier",
           "named": true
         },
         {
@@ -194,6 +231,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "modifier",
           "named": true
         },
         {
@@ -404,6 +445,10 @@
           "named": true
         },
         {
+          "type": "tag_annotation",
+          "named": true
+        },
+        {
           "type": "type_annotation",
           "named": true
         },
@@ -433,6 +478,14 @@
         {
           "type": "identifier",
           "named": true
+        },
+        {
+          "type": "member_type",
+          "named": true
+        },
+        {
+          "type": "modifier",
+          "named": true
         }
       ]
     }
@@ -455,6 +508,10 @@
         },
         {
           "type": "indexed_field",
+          "named": true
+        },
+        {
+          "type": "modifier",
           "named": true
         },
         {
@@ -502,6 +559,10 @@
       "required": false,
       "types": [
         {
+          "type": "modifier",
+          "named": true
+        },
+        {
           "type": "parameter",
           "named": true
         },
@@ -543,6 +604,30 @@
     }
   },
   {
+    "type": "generic_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "indexed_type",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "indexed_field",
     "named": true,
     "fields": {},
@@ -556,6 +641,36 @@
         },
         {
           "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "indexed_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "intersection_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "type",
           "named": true
         }
       ]
@@ -644,6 +759,14 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "member_type",
           "named": true
         },
         {
@@ -757,6 +880,10 @@
           "named": true
         },
         {
+          "type": "modifier",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -772,6 +899,10 @@
       "required": true,
       "types": [
         {
+          "type": "modifier",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -784,7 +915,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "type",
@@ -832,6 +963,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "continuation",
           "named": true
         },
         {
@@ -1017,12 +1152,31 @@
     }
   },
   {
-    "type": "tuple_type",
+    "type": "tag_annotation",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": true,
+      "types": [
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tuple_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
       "types": [
         {
           "type": "type",
@@ -1089,6 +1243,21 @@
     }
   },
   {
+    "type": "variadic_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "version_annotation",
     "named": true,
     "fields": {
@@ -1140,6 +1309,10 @@
   },
   {
     "type": "#",
+    "named": false
+  },
+  {
+    "type": "&",
     "named": false
   },
   {
@@ -1212,6 +1385,10 @@
   },
   {
     "type": "<=",
+    "named": false
+  },
+  {
+    "type": "=",
     "named": false
   },
   {
@@ -1387,6 +1564,10 @@
     "named": false
   },
   {
+    "type": "async",
+    "named": false
+  },
+  {
     "type": "boolean",
     "named": false
   },
@@ -1411,7 +1592,7 @@
     "named": false
   },
   {
-    "type": "identifier",
+    "type": "modifier",
     "named": true
   },
   {
@@ -1463,7 +1644,15 @@
     "named": false
   },
   {
+    "type": "tag",
+    "named": true
+  },
+  {
     "type": "userdata",
+    "named": false
+  },
+  {
+    "type": "version",
     "named": false
   },
   {
