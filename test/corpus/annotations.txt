@@ -344,14 +344,14 @@ Test a Named Return Type
 ---
 
 (documentation
-	(field_annotation
-	(identifier)
-	(function_type
-		(parameter
-		(identifier)
-		(identifier))
-		(identifier)
-		(builtin_type))))
+  (field_annotation
+    (identifier)
+    (function_type
+      (parameter
+        (identifier)
+        (identifier))
+      (identifier)
+      (builtin_type))))
 
 =========================
 Test an Indexed Field
@@ -363,9 +363,9 @@ Test an Indexed Field
 
 (documentation
   (field_annotation
-  (indexed_field
-    (string))
-  (builtin_type)))
+    (indexed_field
+      (string))
+    (builtin_type)))
 
 =========================
 Test a Tuple Type
@@ -522,3 +522,197 @@ Test a Cast Annotation
     (identifier)
     (builtin_type)
     (builtin_type)))
+
+=========================
+Test an Alias without a Type
+=========================
+
+@alias Side
+
+---
+
+(documentation
+  (alias_annotation
+    (identifier)))
+
+=========================
+Test a Dotted Generic Alias
+=========================
+
+@alias uv.Box<T> T[]
+
+---
+
+(documentation
+  (alias_annotation
+    (member_type
+      (identifier)
+      (identifier))
+    (identifier)
+    (array_type
+      (identifier))))
+
+=========================
+Test a Param without a Type
+=========================
+
+@param name
+
+---
+
+(documentation
+  (param_annotation
+    (identifier)))
+
+=========================
+Test a Param after a Tag Comment without a Pipe
+=========================
+
+@param x string @info text
+
+---
+
+(documentation
+  (param_annotation
+    (identifier)
+    (builtin_type)
+    (at_comment
+      (identifier)
+      (comment))))
+
+=========================
+Test Variadic Returns
+=========================
+
+@return ...string
+
+---
+
+(documentation
+  (return_annotation
+    (builtin_type)))
+
+=========================
+Test Three Generics
+=========================
+
+@generic T: table, K, ...R
+
+---
+
+(documentation
+  (generic_annotation
+    (identifier)
+    (builtin_type)
+    (identifier)
+    (identifier)))
+
+=========================
+Test a Diagnostic without Names
+=========================
+
+@diagnostic disable
+
+---
+
+(documentation
+  (diagnostic_annotation
+    (diagnostic_identifier)))
+
+=========================
+Test Version Comparators
+=========================
+
+@version >5.1, <5.5, JIT
+
+---
+
+(documentation
+  (version_annotation))
+
+=========================
+Test a Partial Since Annotation
+=========================
+
+@since 3.16 first release
+
+---
+
+(documentation
+  (since_annotation
+    (number)
+    (number)
+    (comment)))
+
+=========================
+Test a Generic Function Type
+=========================
+
+@overload fun<T: table>(arg: T, ...): T
+
+---
+
+(documentation
+  (overload_annotation
+    (function_type
+      (identifier)
+      (builtin_type)
+      (parameter
+        (identifier)
+        (identifier))
+      (identifier))))
+
+=========================
+Test an Operator without Parameters
+=========================
+
+@operator call(): string
+
+---
+
+(documentation
+  (operator_annotation
+    (identifier)
+    (builtin_type)))
+
+=========================
+Test a Dotted Cast Target
+=========================
+
+@cast res.stdout string
+
+---
+
+(documentation
+  (cast_annotation
+    (member_type
+      (identifier)
+      (identifier))
+    (builtin_type)))
+
+=========================
+Test a See Reference to a Help Tag
+=========================
+
+@see |vim.paste()|
+
+---
+
+(documentation
+  (see_reference
+    (comment)))
+
+=========================
+Test a Bracket Tuple Type
+=========================
+
+@return [integer, string][]
+
+---
+
+(documentation
+  (return_annotation
+    (array_type
+      (tuple_type
+        (identifier)
+        (builtin_type)))))

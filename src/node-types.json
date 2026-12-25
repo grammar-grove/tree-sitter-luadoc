@@ -284,6 +284,10 @@
       "required": true,
       "types": [
         {
+          "type": "comment",
+          "named": true
+        },
+        {
           "type": "diagnostic_identifier",
           "named": true
         }
@@ -478,6 +482,16 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parent_type": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
             "named": true
           }
         ]
@@ -728,7 +742,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "at_comment",
@@ -810,7 +824,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "at_comment",
@@ -862,7 +876,7 @@
       },
       "minor": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "number",
@@ -872,7 +886,7 @@
       },
       "patch": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "number",
@@ -1079,7 +1093,7 @@
     "named": true,
     "fields": {
       "version": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1096,6 +1110,10 @@
           },
           {
             "type": "5.4",
+            "named": false
+          },
+          {
+            "type": "5.5",
             "named": false
           },
           {
@@ -1181,6 +1199,10 @@
     "named": false
   },
   {
+    "type": "5.5",
+    "named": false
+  },
+  {
     "type": ":",
     "named": false
   },
@@ -1189,7 +1211,15 @@
     "named": false
   },
   {
+    "type": "<=",
+    "named": false
+  },
+  {
     "type": ">",
+    "named": false
+  },
+  {
+    "type": ">=",
     "named": false
   },
   {

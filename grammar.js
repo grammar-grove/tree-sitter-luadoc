@@ -12,341 +12,280 @@
 // @ts-check
 
 export default grammar({
-  name: 'luadoc',
+  name: "luadoc",
 
-  supertypes: $ => [
-    $.type,
-  ],
+  supertypes: ($) => [$.type],
 
   rules: {
-    documentation: $ => choice(
-      $.class_annotation,
-      $.type_annotation,
-      $.param_annotation,
-      $.alias_annotation,
-      $.continuation,
-      $.return_annotation,
-      $.field_annotation,
-      $.qualifier_annotation,
-      $.generic_annotation,
-      $.vararg_annotation,
-      $.diagnostic_annotation,
-      $.deprecated_annotation,
-      $.meta_annotation,
-      $.module_annotation,
-      $.source_annotation,
-      $.version_annotation,
-      $.package_annotation,
-      $.operator_annotation,
-      $.nodiscard_annotation,
-      $.cast_annotation,
-      $.async_annotation,
-      $.overload_annotation,
-      $.enum_annotation,
-      $.language_injection,
-      $.see_reference,
-      $.link_reference,
-      $.since_annotation,
-      $.as_annotation,
-    ),
-
-    class_annotation: $ => seq(
-      '@class',
-      optional('(exact)'),
-      $.type,
-      optional(seq(':', commaSep1($.type))),
-      optional(choice($.class_at_comment, $.comment)),
-    ),
-
-    type_annotation: $ => seq(
-      '@type',
-      commaSep1(prec.right($.type)),
-      optional(choice($.at_comment, $.comment)),
-    ),
-
-    param_annotation: $ => seq(
-      '@param',
-      choice($.identifier, '...'),
-      optional('?'),
-      $._type_with_continuations,
-    ),
-
-    alias_annotation: $ => seq(
-      '@alias',
-      $.identifier,
-      $._type_with_continuations,
-    ),
-
-    _type_with_continuations: $ => choice(
-      // Without a comment, the next pipe is already part of the union type.
-      seq(
-        $.type,
-        optional(seq(choice($.at_comment, $.comment), repeat($.continuation))),
-      ),
-      repeat1($.continuation),
-    ),
-
-    continuation: $ => prec.right(seq(
-      '|',
-      $.type,
-      optional(choice($.at_comment, $.comment)),
-    )),
-
-    return_annotation: $ => seq(
-      '@return',
-      $.type,
-      optional(choice($.at_comment, $.comment)),
-    ),
-
-    field_annotation: $ => seq(
-      '@field',
-      optional($.qualifier),
-      choice($.identifier, $.positional_field, $.indexed_field),
-      optional('?'),
-      $.type,
-      optional(choice($.at_comment, $.comment)),
-    ),
-
-    qualifier_annotation: _ => choice('@public', '@protected', '@private'),
-
-    generic_annotation: $ => seq(
-      '@generic',
-      $.identifier,
-      optional(seq(':', field('parent_type', $.type))),
-      optional(seq(
-        ',',
-        $.identifier,
-        optional(seq(
-          ':',
-          field('parent_type', $.type),
-        )),
-      )),
-      optional($.comment),
-    ),
-
-    vararg_annotation: $ => seq('@vararg', $.type, optional($.comment)),
-
-    diagnostic_annotation: $ => seq(
-      '@diagnostic',
-      $.diagnostic_identifier,
-      ':',
-      commaSep1($.diagnostic_identifier),
-    ),
-
-    meta_annotation: $ => seq('@meta', optional($.comment)),
-
-    module_annotation: $ => seq('@module', $.string, optional($.comment)),
-
-    source_annotation: $ => seq(
-      '@source',
-      field('filename', $.identifier),
-      '.',
-      field('extension', $.identifier),
-      optional(seq(
-        ':', field('start_line', $.number),
-        optional(seq(':', field('start_column', $.number))),
-      )),
-    ),
-
-    version_annotation: $ => seq(
-      '@version',
-      field('version', choice('5.1', '5.2', '5.3', '5.4', 'JIT')),
-      optional($.comment),
-    ),
-
-    package_annotation: $ => seq('@package', optional($.comment)),
-
-    operator_annotation: $ => seq(
-      '@operator',
-      $.identifier,
-      optional(seq('(', $.type, ')')),
-      ':',
-      $.type,
-      optional($.comment),
-    ),
-
-    nodiscard_annotation: $ => seq('@nodiscard', optional($.comment)),
-
-    deprecated_annotation: $ => seq('@deprecated', optional(seq(optional(':'), $.comment))),
-
-    cast_annotation: $ => seq(
-      '@cast',
-      $.identifier,
-      commaSep1(seq(optional(choice('-', '+')), choice($.type, '?'))),
-      optional($.comment),
-    ),
-
-    async_annotation: $ => seq('@async', optional($.comment)),
-
-    overload_annotation: $ => seq('@overload', $.function_type, optional($.comment)),
-
-    enum_annotation: $ => seq('@enum', optional('(key)'), $.identifier, optional($.comment)),
-
-    language_injection: $ => seq('@language', $.identifier, optional($.comment)),
-
-    see_reference: $ => seq('@see', $.type, optional($.comment)),
-
-    link_reference: $ => seq(
-      alias(token(prec(-1, /[^\r\n{]+/)), $.comment),
-      '{',
-      '@link',
-      $.type,
-      '}',
-      optional($.comment),
-    ),
-
-    since_annotation: $ => seq(
-      '@since',
-      field('major', $.number),
-      '.',
-      field('minor', $.number),
-      '.',
-      field('patch', $.number),
-      optional($.comment),
-    ),
-
-    as_annotation: $ => seq(
+    documentation: ($) =>
       choice(
-        seq('[[', '@as', $.type, ']]'),
-        seq('[=[', '@as', $.type, ']=]'),
+        $.class_annotation,
+        $.type_annotation,
+        $.param_annotation,
+        $.alias_annotation,
+        $.continuation,
+        $.return_annotation,
+        $.field_annotation,
+        $.qualifier_annotation,
+        $.generic_annotation,
+        $.vararg_annotation,
+        $.diagnostic_annotation,
+        $.deprecated_annotation,
+        $.meta_annotation,
+        $.module_annotation,
+        $.source_annotation,
+        $.version_annotation,
+        $.package_annotation,
+        $.operator_annotation,
+        $.nodiscard_annotation,
+        $.cast_annotation,
+        $.async_annotation,
+        $.overload_annotation,
+        $.enum_annotation,
+        $.language_injection,
+        $.see_reference,
+        $.link_reference,
+        $.since_annotation,
+        $.as_annotation,
       ),
-      optional($.comment),
-    ),
 
-    qualifier: _ => choice('public', 'protected', 'private', 'package'),
+    class_annotation: ($) =>
+      seq(
+        "@class",
+        optional("(exact)"),
+        $.type,
+        optional(seq(":", commaSep1($.type))),
+        optional(choice($.class_at_comment, $.comment)),
+      ),
 
-    class_at_comment: $ => seq(
-      '@',
-      $.identifier,
-      optional(seq('extends', $.identifier)),
-      optional($.comment),
-    ),
+    type_annotation: ($) => seq("@type", commaSep1(prec.right($.type)), optional(choice($.at_comment, $.comment))),
 
-    at_comment: $ => seq(
-      '@',
-      $.identifier,
-      optional(choice(
-        // A pipe after the tag on the same line is still comment text.
-        alias(token.immediate(prec(1, /[^\r\n]+/)), $.comment),
-        $.comment,
-      )),
-    ),
+    param_annotation: ($) =>
+      seq("@param", choice($.identifier, "..."), optional("?"), optional($._type_with_continuations)),
 
-    comment: _ => token(prec(-1, /[^\r\n]+/)),
+    alias_annotation: ($) =>
+      seq(
+        "@alias",
+        $._name,
+        optional(seq("<", commaSep1($.identifier), ">")),
+        // The alternatives may follow on their own `|` lines, each parsed as a separate document.
+        optional($._type_with_continuations),
+      ),
 
-    type: $ => prec.right(choice(
-      $.builtin_type,
-      $.identifier,
-      $.array_type,
-      $.table_type,
-      $.table_literal_type,
-      $.union_type,
-      $.parenthesized_type,
-      $.tuple_type,
-      $.function_type,
-      $.member_type,
-      $.optional_type,
-      $.literal_type,
-      $.numeric_literal_type,
-      $.custom_type,
-    )),
+    _type_with_continuations: ($) =>
+      choice(
+        // Without a comment, the next pipe is already part of the union type.
+        seq($.type, optional(seq(choice($.at_comment, $.comment), repeat($.continuation)))),
+        repeat1($.continuation),
+      ),
 
-    array_type: $ => choice(
-      seq($.type, '[', token.immediate(']')),
-    ),
+    _name: ($) => prec(1, choice($.identifier, $.member_type)),
 
-    table_type: $ => seq(
-      'table',
-      '<',
-      field('key', $.type),
-      optional(seq(',', field('value', $.type))),
-      '>',
-    ),
+    continuation: ($) => prec.right(seq("|", $.type, optional(choice($.at_comment, $.comment)))),
 
-    table_literal_type: $ => seq(
-      '{',
-      commaSep(seq(
-        field(
-          'field',
-          choice(
-            seq($.identifier),
-            seq('[', choice($.type, $.number), ']'),
+    return_annotation: ($) =>
+      seq("@return", choice($.type, seq("...", optional($.type))), optional(choice($.at_comment, $.comment))),
+
+    field_annotation: ($) =>
+      seq(
+        "@field",
+        optional($.qualifier),
+        choice($.identifier, $.positional_field, $.indexed_field),
+        optional("?"),
+        $.type,
+        optional(choice($.at_comment, $.comment)),
+      ),
+
+    qualifier_annotation: (_) => choice("@public", "@protected", "@private"),
+
+    generic_annotation: ($) =>
+      seq(
+        "@generic",
+        commaSep1(seq(optional("..."), $.identifier, optional(seq(":", field("parent_type", $.type))))),
+        optional($.comment),
+      ),
+
+    vararg_annotation: ($) => seq("@vararg", $.type, optional($.comment)),
+
+    diagnostic_annotation: ($) =>
+      seq(
+        "@diagnostic",
+        $.diagnostic_identifier,
+        optional(seq(":", commaSep1($.diagnostic_identifier))),
+        optional($.comment),
+      ),
+
+    meta_annotation: ($) => seq("@meta", optional($.comment)),
+
+    module_annotation: ($) => seq("@module", $.string, optional($.comment)),
+
+    source_annotation: ($) =>
+      seq(
+        "@source",
+        field("filename", $.identifier),
+        ".",
+        field("extension", $.identifier),
+        optional(seq(":", field("start_line", $.number), optional(seq(":", field("start_column", $.number))))),
+      ),
+
+    version_annotation: ($) =>
+      seq(
+        "@version",
+        commaSep1(
+          seq(
+            optional(choice(">", "<", ">=", "<=")),
+            field("version", choice("5.1", "5.2", "5.3", "5.4", "5.5", "JIT")),
           ),
         ),
-        optional('?'),
-        ':',
-        $.type,
-      )),
-      '}',
-    ),
-
-    union_type: $ => prec.right(seq($.type, '|', $.type)),
-
-    parenthesized_type: $ => seq('(', $.type, ')'),
-
-    tuple_type: $ => seq('(', commaSep2($.type), ')'),
-
-    function_type: $ => prec.right(seq(
-      choice('fun', 'function'),
-      '(',
-      choice(commaSep($.parameter), '...', commaSep($.type), seq('self', optional('?'))),
-      ')',
-      optional(seq(
-        optional(seq(':', field('name', $.identifier))),
-        ':',
-        commaSep1(prec.right($.type)),
-      )),
-    )),
-
-    parameter: $ => seq(
-      choice(
-        seq(choice($.identifier, 'self'), optional('?')),
-        '...',
+        optional($.comment),
       ),
-      ':',
-      $.type,
-    ),
 
-    member_type: $ => seq($.type, choice(token.immediate('#'), '.'), $.identifier),
+    package_annotation: ($) => seq("@package", optional($.comment)),
 
-    optional_type: $ => seq($.type, '?'),
+    operator_annotation: ($) =>
+      seq("@operator", $.identifier, optional(seq("(", commaSep($.type), ")")), ":", $.type, optional($.comment)),
 
-    literal_type: _ => choice(
-      seq('"', /[^"]*/, '"'),
-      seq('\'', /[^']*/, '\''),
-    ),
+    nodiscard_annotation: ($) => seq("@nodiscard", optional($.comment)),
 
-    custom_type: $ => seq('`', $.identifier, '`'),
+    deprecated_annotation: ($) => seq("@deprecated", optional(seq(optional(":"), $.comment))),
 
-    builtin_type: _ => prec.right(choice(
-      'any',
-      'boolean',
-      'function',
-      'CFunction',
-      'nil',
-      'number',
-      'string',
-      'table',
-      'userdata',
-      'void',
-    )),
+    cast_annotation: ($) =>
+      seq("@cast", $._name, commaSep1(seq(optional(choice("-", "+")), choice($.type, "?"))), optional($.comment)),
 
-    string: _ => token(choice(
-      seq('"', /[^"]*/, '"'),
-      seq('\'', /[^']*/, '\''),
-    )),
+    async_annotation: ($) => seq("@async", optional($.comment)),
 
-    number: _ => /\d+/,
+    overload_annotation: ($) => seq("@overload", $.function_type, optional($.comment)),
 
-    numeric_literal_type: _ => /-?\d+(\.\d+)?/,
+    enum_annotation: ($) => seq("@enum", optional("(key)"), $.identifier, optional($.comment)),
 
-    positional_field: $ => seq('[', $.number, ']'),
+    language_injection: ($) => seq("@language", $.identifier, optional($.comment)),
 
-    indexed_field: $ => seq('[', choice($.identifier, $.string), ']'),
+    // The target may also be free text, such as a Vim help tag.
+    see_reference: ($) => seq("@see", choice(seq($.type, optional($.comment)), $.comment)),
 
-    identifier: _ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+    link_reference: ($) =>
+      seq(alias(token(prec(-1, /[^\r\n{]+/)), $.comment), "{", "@link", $.type, "}", optional($.comment)),
 
-    diagnostic_identifier: _ => /[a-zA-Z_][a-zA-Z0-9_-]*/,
+    since_annotation: ($) =>
+      seq(
+        "@since",
+        field("major", $.number),
+        optional(seq(".", field("minor", $.number), optional(seq(".", field("patch", $.number))))),
+        optional($.comment),
+      ),
+
+    as_annotation: ($) =>
+      seq(choice(seq("[[", "@as", $.type, "]]"), seq("[=[", "@as", $.type, "]=]")), optional($.comment)),
+
+    qualifier: (_) => choice("public", "protected", "private", "package"),
+
+    class_at_comment: ($) => seq("@", $.identifier, optional(seq("extends", $.identifier)), optional($.comment)),
+
+    at_comment: ($) =>
+      seq(
+        "@",
+        $.identifier,
+        optional(
+          choice(
+            // A pipe after the tag on the same line is still comment text.
+            alias(token.immediate(prec(1, /[ \t]*\|[^\r\n]*/)), $.comment),
+            $.comment,
+          ),
+        ),
+      ),
+
+    comment: (_) => token(prec(-1, /[^\r\n]+/)),
+
+    type: ($) =>
+      prec.right(
+        choice(
+          $.builtin_type,
+          $.identifier,
+          $.array_type,
+          $.table_type,
+          $.table_literal_type,
+          $.union_type,
+          $.parenthesized_type,
+          $.tuple_type,
+          $.function_type,
+          $.member_type,
+          $.optional_type,
+          $.literal_type,
+          $.numeric_literal_type,
+          $.custom_type,
+        ),
+      ),
+
+    array_type: ($) => choice(seq($.type, "[", token.immediate("]"))),
+
+    table_type: ($) => seq("table", "<", field("key", $.type), optional(seq(",", field("value", $.type))), ">"),
+
+    table_literal_type: ($) =>
+      seq(
+        "{",
+        commaSep(
+          seq(
+            field("field", choice(seq($.identifier), seq("[", choice($.type, $.number), "]"))),
+            optional("?"),
+            ":",
+            $.type,
+          ),
+        ),
+        "}",
+      ),
+
+    union_type: ($) => prec.right(seq($.type, "|", $.type)),
+
+    parenthesized_type: ($) => seq("(", $.type, ")"),
+
+    tuple_type: ($) => choice(seq("(", commaSep2($.type), ")"), seq("[", commaSep1($.type), "]")),
+
+    function_type: ($) =>
+      prec.right(
+        seq(
+          choice("fun", "function"),
+          optional(seq("<", commaSep1(seq($.identifier, optional(seq(":", field("parent_type", $.type))))), ">")),
+          "(",
+          choice(
+            commaSep($.parameter),
+            seq(commaSep1($.parameter), ",", "..."),
+            "...",
+            commaSep($.type),
+            seq("self", optional("?")),
+          ),
+          ")",
+          optional(seq(optional(seq(":", field("name", $.identifier))), ":", commaSep1(prec.right($.type)))),
+        ),
+      ),
+
+    parameter: ($) => seq(choice(seq(choice($.identifier, "self"), optional("?")), "..."), ":", $.type),
+
+    member_type: ($) => seq($.type, choice(token.immediate("#"), "."), $.identifier),
+
+    optional_type: ($) => seq($.type, "?"),
+
+    literal_type: (_) => choice(seq('"', /[^"]*/, '"'), seq("'", /[^']*/, "'")),
+
+    custom_type: ($) => seq("`", $.identifier, "`"),
+
+    builtin_type: (_) =>
+      prec.right(
+        choice("any", "boolean", "function", "CFunction", "nil", "number", "string", "table", "userdata", "void"),
+      ),
+
+    string: (_) => token(choice(seq('"', /[^"]*/, '"'), seq("'", /[^']*/, "'"))),
+
+    number: (_) => /\d+/,
+
+    numeric_literal_type: (_) => /-?\d+(\.\d+)?/,
+
+    positional_field: ($) => seq("[", $.number, "]"),
+
+    indexed_field: ($) => seq("[", choice($.identifier, $.string), "]"),
+
+    identifier: (_) => /[a-zA-Z_][a-zA-Z0-9_]*/,
+
+    diagnostic_identifier: (_) => /[a-zA-Z_][a-zA-Z0-9_-]*/,
   },
 });
 
@@ -371,7 +310,7 @@ function commaSep(rule) {
  *
  */
 function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)));
+  return seq(rule, repeat(seq(",", rule)));
 }
 
 // commaSep2
@@ -384,5 +323,5 @@ function commaSep1(rule) {
  * @return {SeqRule}
  */
 function commaSep2(rule) {
-  return seq(rule, seq(',', rule), repeat(seq(',', rule)));
+  return seq(rule, seq(",", rule), repeat(seq(",", rule)));
 }
