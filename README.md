@@ -21,9 +21,11 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 - A document holds one annotation: inject it per comment line, or per block of an annotation and its `|` lines.
 - So a table or parenthesized type split over several lines is not one tree. A `{` that ends a line parses as a table
   type without fields; the following lines are separate documents. Other splits leave `ERROR` nodes.
-- Some experimental LuaLS type syntax leaves `ERROR` nodes: `keyof`, mapped types (`[K in keyof T]`), type
-  subtraction (`V - nil`, which would take the dash that starts a description), indexing a type outside generic
-  arguments, named results in a parenthesized list, C pointer names such as `file*` and `$` types.
+- Some experimental LuaLS type syntax is not parsed: `keyof`, mapped types (`[K in keyof T]`), type subtraction
+  (`V - nil`, which would take the dash that starts a description), indexing a type outside generic arguments, named
+  results in a parenthesized list, C pointer names such as `file*` and `$` types. Most leave `ERROR` nodes, but a
+  `keyof T`, `V - nil` or `file*` that ends an annotation does not: what follows `keyof`, `V` or `file` is read as a
+  description.
 
 ## Develop
 
